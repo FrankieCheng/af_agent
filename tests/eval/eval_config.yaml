@@ -1,0 +1,19 @@
+metrics_to_run:
+  - custom_response_quality
+  - af3_safety_and_tool_check
+  - agent_turn_count
+
+custom_metrics:
+  # Local LLM-as-judge (1-5 scale) via google-genai on Vertex ADC or AI Studio.
+  - name: custom_response_quality
+    custom_function_file: response_quality.py
+
+  # Deterministic safety, HITL gate, and tool-trajectory verification (0/1).
+  - name: af3_safety_and_tool_check
+    custom_function_file: af3_safety_and_trajectory.py
+
+  - name: agent_turn_count
+    custom_function: |
+      def evaluate(instance):
+          turns = (instance.get("agent_data") or {}).get("turns", [])
+          return {"score": len(turns)}
